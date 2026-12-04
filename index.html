@@ -1209,13 +1209,14 @@ const weekAgo = () => { const d=new Date(); d.setDate(d.getDate()-7); return iso
 function newGroup(name,grade){ const g={id:uid(),name,grade:grade||5,start:weekAgo(),final:FINAL_DEFAULT,students:[],imports:[],bosses:[],attacks:[],seen:{}}; g.bosses.push(newBoss(g,"fuzzbyte")); return g; }
 let S = {v:2,groups:[],active:null,savedAt:0};
 try{ const raw=localStorage.getItem(LS_KEY); if(raw){ const p=JSON.parse(raw); if(p&&Array.isArray(p.groups)&&p.groups.length) S=p; } }catch(e){}
-const defaultGroups = () => [["Salón 41",4],["Salón 42",4],["Salón 43",4],["Salón 61",6],["Salón 62",6]].map(([n,gr])=>newGroup(n,gr));
+const defaultGroups = () => [["Salón 41",4],["Salón 42",4],["Salón 43",4],["Salón 53",5],["Salón 61",6],["Salón 62",6]].map(([n,gr])=>newGroup(n,gr));
 // the five salones are always there in normal mode (added once; an empty "My Class" from earlier versions is dropped)
 function normalize(st){ let changed=false;
   st.groups=st.groups||[];
   if((st.defaultsV||0)<3){ st.groups=st.groups.filter(g=>(g.students||[]).length||(g.imports||[]).length); st.defaultsV=3; changed=true; } // one group per iPad: drop empty placeholder salones
   if((st.defaultsV||0)<4){ const have=new Set(st.groups.map(g=>g.name)); for(const g of defaultGroups()) if(!have.has(g.name)) st.groups.push(g); // the five salones come built in
-    const order=["Salón 41","Salón 42","Salón 43","Salón 61","Salón 62"]; st.groups.sort((a,b)=>{ const i=order.indexOf(a.name), j=order.indexOf(b.name); return (i<0?99:i)-(j<0?99:j); }); st.defaultsV=4; changed=true; }
+    const order=["Salón 41","Salón 42","Salón 43","Salón 53","Salón 61","Salón 62"]; st.groups.sort((a,b)=>{ const i=order.indexOf(a.name), j=order.indexOf(b.name); return (i<0?99:i)-(j<0?99:j); }); st.defaultsV=4; changed=true; }
+  if((st.defaultsV||0)<5){ if(!st.groups.some(g=>g.name==="Salón 53")){ const g=newGroup("Salón 53",5); const at=st.groups.findIndex(x=>x.name==="Salón 61"); st.groups.splice(at<0?st.groups.length:at,0,g); } st.defaultsV=5; changed=true; } // Salón 53 (5th grade) joins Lite
   if(st.groups.length&&!st.groups.some(g=>g.id===st.active)) st.active=st.groups[0].id;
   st.groups.forEach(g=>{ g.students=g.students||[]; g.imports=g.imports||[]; g.attacks=g.attacks||[]; g.grade=g.grade||5; g.final=g.final||FINAL_DEFAULT; g.excluded=g.excluded||{}; g.reviewed=g.reviewed||{}; ensureSquads(g); });
   return changed; }
@@ -1649,7 +1650,7 @@ function lvCell(s){
     <small>${s.L.next?`${fmt(s.L.next-s.exp)} EXP to ${esc(s.L.nextRank)}`:"Max level"}</small></div>`;
 }
 const bossIcons = s => s.won.map(k=>`<img src="${artOf(k).idle}" alt="${esc(campOf(k).name)}" title="Helped defeat ${esc(campOf(k).name)}" style="width:26px;height:26px;object-fit:contain;filter:drop-shadow(0 1px 1px #0008)">`).join("");
-const PRESETS={4:{label:"4th grade · Salones 41, 42, 43",names:["Salón 41","Salón 42","Salón 43"]},5:{label:"5th grade · Salones 51, 52",names:["Salón 51","Salón 52"]},6:{label:"6th grade · Salones 61, 62",names:["Salón 61","Salón 62"]}};
+const PRESETS={4:{label:"4th grade · Salones 41, 42, 43",names:["Salón 41","Salón 42","Salón 43"]},5:{label:"5th grade · Salones 51, 52, 53",names:["Salón 51","Salón 52","Salón 53"]},6:{label:"6th grade · Salones 61, 62",names:["Salón 61","Salón 62"]}};
 const isFresh = () => !U.dev && S.groups.length===1 && !S.groups[0].students.length && !S.groups[0].imports.length && S.groups[0].name==="My Class";
 function setupHTML(){
   return `<div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 6px;font-family:var(--f-display)">Set up your salones</h3><p class="muted" style="margin:0 0 10px">Each salón gets its own boss, minions, story and leaderboard.</p>
@@ -1859,7 +1860,7 @@ function makeDemo(){
   const LAST=["HERNANDEZ","GARCIA","MARTINEZ","LOPEZ","GONZALEZ","RODRIGUEZ","PEREZ","SANCHEZ","RAMIREZ","TORRES","FLORES","RIVERA","GOMEZ","DIAZ","CRUZ","MORALES","REYES","GUTIERREZ","ORTIZ","CHAVEZ","RAMOS","MENDOZA","RUIZ","AGUILAR","CASTILLO","JIMENEZ","VARGAS","ROMERO","SALAZAR","DOMINGUEZ"];
   const BOOKS=["The Lost Map","Robot Rescue","The Secret Garden Club","Dragon Egg","Space Pups","The Haunted Library","Ocean Explorers","Volcano Day","The Brave Little Knight","Mystery at Camp Pine","Wild Weather","The Clockwork Fox","Pirate School","Desert Detectives","The Missing Mascot","Frog Prince Returns","Code Kids","The Moon Garden","Snow Day Science","The Last Dinosaur","Hero of the Hive","Treasure in the Attic","The Comet Chasers","Jungle Journal","The Friendship Bridge","Tiny Inventors","The Silver Arrow","Lighthouse Secrets","Monster Mail","The Great Bake-Off","Spy Cats","The Paper Kingdom","Mountain Rescue","The Forgotten Spell","Soccer Stars","The Glass Castle Kids","Rainforest Rangers","The Night Train","Comic Book Heroes","The Golden Key"];
   // Lexile: a little below grade level for EFL readers, with two standouts per class
-  const CFG=[{name:"Salón 41",grade:4,lex:560,n:27},{name:"Salón 42",grade:4,lex:540,n:29},{name:"Salón 43",grade:4,lex:580,n:26},{name:"Salón 61",grade:6,lex:790,n:28},{name:"Salón 62",grade:6,lex:770,n:30}];
+  const CFG=[{name:"Salón 41",grade:4,lex:560,n:27},{name:"Salón 42",grade:4,lex:540,n:29},{name:"Salón 43",grade:4,lex:580,n:26},{name:"Salón 53",grade:5,lex:660,n:27},{name:"Salón 61",grade:6,lex:790,n:28},{name:"Salón 62",grade:6,lex:770,n:30}];
   const start="2026-09-07", mon0=dateOf(start), weekN=Math.max(1,Math.round((dateOf(weekKey())-mon0)/(7*864e5))+1);
   const groups=CFG.map(c=>{
     const g=newGroup(c.name,c.grade); g.start=start; g.bosses=[]; g.seen={prologue:true}; const used=new Set();
